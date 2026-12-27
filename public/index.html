@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gmail OTP Verification</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f5f9;font-family:system-ui,Arial;color:#172033}
+.card{width:min(92vw,420px);background:white;padding:30px;border-radius:18px;box-shadow:0 12px 40px #15223a18}
+h1{font-size:24px;margin:0 0 8px}.sub{color:#667085;margin:0 0 24px}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 7px}
+input{width:100%;padding:13px;border:1px solid #d0d5dd;border-radius:9px;font-size:16px;outline-color:#5267df}
+button{width:100%;border:0;border-radius:9px;padding:13px;margin-top:16px;background:#4357d5;color:white;font-size:15px;font-weight:700}
+button:disabled{opacity:.55}.msg{margin-top:16px;font-size:14px;min-height:20px}.hint{font-size:12px;color:#667085;margin-top:18px}
+</style>
+</head>
+<body><main class="card">
+<h1>Verify your email</h1><p class="sub">We'll send a one-time code to your inbox.</p>
+<form id="send"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required><button id="sendBtn">Send OTP</button></form>
+<form id="verify" hidden><label for="otp">6-digit verification code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required><button id="verifyBtn">Verify email</button></form>
+<div class="msg" id="msg" role="status"></div><p class="hint">The code expires after 5 minutes. Never share your OTP.</p>
+</main>
+<script>
+const sendForm=document.querySelector("#send"),verifyForm=document.querySelector("#verify"),msg=document.querySelector("#msg");
+const email=document.querySelector("#email");
+async function call(path,data){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||"Request failed");return j}
+sendForm.addEventListener("submit",async e=>{e.preventDefault();const b=document.querySelector("#sendBtn");b.disabled=true;msg.textContent="Sending…";try{const j=await call("/api/send-otp",{email:email.value});msg.textContent=j.message;verifyForm.hidden=false;document.querySelector("#otp").focus()}catch(x){msg.textContent=x.message}finally{b.disabled=false}});
+verifyForm.addEventListener("submit",async e=>{e.preventDefault();const b=document.querySelector("#verifyBtn");b.disabled=true;msg.textContent="Checking…";try{const j=await call("/api/verify-otp",{email:email.value,otp:document.querySelector("#otp").value});msg.textContent=j.message;msg.style.color="green";verifyForm.hidden=true;sendForm.hidden=true}catch(x){msg.textContent=x.message;msg.style.color="#b42318"}finally{b.disabled=false}});
+</script></body></html>
