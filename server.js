@@ -4,6 +4,7 @@ const nodemailer = require("nodemailer");
 const crypto = require("crypto");
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: "10kb" }));
 app.use(express.static("public"));
 
